@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dsh-bg-plugin · 本地预览</title>
+    <!--
+      仅用于本地预览插件效果：这是一个仿 DSH 布局与主题变量的静态外壳，
+      加载的正是插件真正注入的 assets/bg.css 与 assets/bg.js；
+      中间是「界面背景」设置页的静态复刻（真实插件里这一页由 client.js 渲染）。
+    -->
+    <link rel="stylesheet" href="../assets/bg.css" />
+    <style>
+      :root { color-scheme: light; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        --dsw-alias-bg-base: #ffffff;
+        --dsw-specific-sidebar-fill: #f7f8fa;
+        --dsw-alias-bg-layer-1: #ffffff;
+        --dsw-alias-bg-layer-2: #ffffff;
+        --dsw-alias-bg-layer-3: #ffffff;
+        --dsw-alias-bg-module-platform: #f2f4f7;
+        --dsw-alias-bg-multi-select: #f2f4f7;
+        --dsw-alias-bg-overlay: #eef0f4;
+        --dsw-alias-card-fill: #ffffff;
+        --dsw-alias-card-tile-fill: #ffffff;
+        --dsw-specific-bubble: #eef1f6;
+        --dsw-specific-input-major: #ffffff;
+        --dsw-specific-selector: #f2f4f7;
+        --dsw-specific-tip: #f2f4f7;
+        --dsw-alias-border-l2: rgba(0, 0, 0, 0.1);
+        --dsw-alias-label-primary: #101318;
+        --dsw-alias-label-secondary: #5b6270;
+        --dsw-alias-label-tertiary: #8a91a0;
+        --dsw-alias-link: #4d6bfe;
+        --dsw-alias-settings-card-fill: rgba(255, 255, 255, 0.72);
+        --dsw-alias-settings-card-stroke: rgba(0, 0, 0, 0.1);
+        --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.05);
+        --dsw-alias-state-error-primary: #c0392b;
+        --dsw-radius-xl: 14px;
+        --dsw-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        font-family: var(--dsw-font-family);
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-base);
+      }
+      body[data-ds-dark-theme] {
+        --dsw-alias-bg-base: #0f1115;
+        --dsw-specific-sidebar-fill: #15171d;
+        --dsw-alias-bg-layer-1: #15171d;
+        --dsw-alias-bg-layer-2: #191c24;
+        --dsw-alias-bg-layer-3: #1d2029;
+        --dsw-alias-bg-module-platform: #191c24;
+        --dsw-alias-bg-multi-select: #191c24;
+        --dsw-alias-bg-overlay: #222632;
+        --dsw-alias-card-fill: #171a21;
+        --dsw-alias-card-tile-fill: #171a21;
+        --dsw-specific-bubble: #232734;
+        --dsw-specific-input-major: #191c24;
+        --dsw-specific-selector: #222632;
+        --dsw-specific-tip: #1d2029;
+        --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+        --dsw-alias-label-primary: #eef0f6;
+        --dsw-alias-label-secondary: #a4abb9;
+        --dsw-alias-label-tertiary: #7b8292;
+        --dsw-alias-link: #8aa0ff;
+        --dsw-alias-settings-card-fill: rgba(255, 255, 255, 0.05);
+        --dsw-alias-settings-card-stroke: rgba(255, 255, 255, 0.12);
+        --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
+        --dsw-alias-state-error-primary: #ff8a80;
+      }
+
+      #root { height: 100%; }
+      .frame {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        height: 100%;
+        background: var(--dsw-alias-bg-base);
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 18px 14px;
+        background: var(--dsw-specific-sidebar-fill);
+        border-right: 0.5px solid var(--dsw-alias-border-l2);
+      }
+      .brand { font-weight: 700; font-size: 15px; padding: 4px 8px 12px; }
+      .nav-item {
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .nav-item.active { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-weight: 600; }
+      .sidebar-foot { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+      .center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 22px;
+        font-size: 13px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .settings-mock {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 12px 28px 36px;
+      }
+      .mock-btn {
+        padding: 6px 10px;
+        border: 0.5px solid var(--dsw-alias-border-l2);
+        border-radius: 9px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="frame">
+        <aside class="sidebar">
+          <div class="brand">DeepSeek Harness</div>
+          <div class="nav-item">新会话</div>
+          <div class="nav-item">插件</div>
+          <div class="nav-item">自动化任务</div>
+          <div class="nav-item active">设置 · 界面背景</div>
+          <div class="sidebar-foot">
+            <button type="button" class="mock-btn" id="theme-toggle">切换明暗</button>
+          </div>
+        </aside>
+        <main class="center">
+          <div class="topbar">
+            <span>本地预览</span>
+            <span>dsh-bg-plugin demo</span>
+          </div>
+          <div class="settings-mock">
+            <div class="dshbg-set" data-dsh-bg-settings>
+              <h2 class="dshbg-set-title">界面背景</h2>
+
+              <section class="dshbg-set-group">
+                <h3 class="dshbg-set-group-title">背景图片</h3>
+                <div class="dshbg-set-card">
+                  <div class="dshbg-set-image">
+                    <div class="dshbg-set-drop" id="demo-drop" role="button" tabindex="0" data-has-image="false" data-drag="false" aria-label="选择图片">
+                      <span class="dshbg-set-drop-empty">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        <span>点击选择图片，或拖拽到此处</span>
+                        <small>支持 JPG / PNG / WebP / GIF / AVIF，最大 25 MB</small>
+                      </span>
+                      <span class="dshbg-set-drop-hint">点击更换图片</span>
+                    </div>
+                    <input type="file" id="demo-file" accept="image/*" hidden />
+                    <div class="dshbg-set-actions">
+                      <button type="button" class="dshbg-set-btn" data-variant="primary" id="demo-pick">选择图片</button>
+                      <button type="button" class="dshbg-set-btn dshbg-set-clear" id="demo-clear" disabled>清除</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="dshbg-set-group">
+                <h3 class="dshbg-set-group-title">外观</h3>
+                <div class="dshbg-set-card">
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">启用背景</div>
+                      <div class="dshbg-set-desc" id="demo-enabled-desc">先选择一张图片</div>
+                    </div>
+                    <button type="button" role="switch" aria-checked="false" aria-label="启用背景" class="dshbg-set-switch" id="demo-enabled" disabled><span class="dshbg-set-switch-thumb"></span></button>
+                  </div>
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">遮罩</div>
+                      <div class="dshbg-set-desc">在图片上方叠一层与主题同色的半透明遮罩，让文字更清晰</div>
+                    </div>
+                    <div class="dshbg-set-slider">
+                      <input type="range" id="demo-dim" min="0" max="90" step="1" aria-label="遮罩" />
+                      <span class="dshbg-set-val" id="demo-dim-val">30%</span>
+                    </div>
+                  </div>
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">模糊</div>
+                      <div class="dshbg-set-desc">对背景图片做高斯模糊（0–40px）</div>
+                    </div>
+                    <div class="dshbg-set-slider">
+                      <input type="range" id="demo-blur" min="0" max="40" step="1" aria-label="模糊" />
+                      <span class="dshbg-set-val" id="demo-blur-val">0px</span>
+                    </div>
+                  </div>
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">面板不透明度</div>
+                      <div class="dshbg-set-desc">侧边栏、卡片、输入框等表面的不透明度，调高后文字对比度更好</div>
+                    </div>
+                    <div class="dshbg-set-slider">
+                      <input type="range" id="demo-panel" min="10" max="100" step="1" aria-label="面板不透明度" />
+                      <span class="dshbg-set-val" id="demo-panel-val">62%</span>
+                    </div>
+                  </div>
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">适应</div>
+                      <div class="dshbg-set-desc">填充会裁切铺满窗口，适应会完整显示整张图片</div>
+                    </div>
+                    <div class="dshbg-set-seg" role="group" aria-label="适应">
+                      <button type="button" data-fit="cover" aria-pressed="true">填充</button>
+                      <button type="button" data-fit="contain" aria-pressed="false">适应</button>
+                    </div>
+                  </div>
+                  <div class="dshbg-set-row">
+                    <div class="dshbg-set-copy">
+                      <div class="dshbg-set-label">对齐位置</div>
+                      <div class="dshbg-set-desc">图片在窗口中的对齐方式</div>
+                    </div>
+                    <select class="dshbg-set-select" id="demo-pos" aria-label="对齐位置">
+                      <option value="center">居中</option>
+                      <option value="top">顶部</option>
+                      <option value="bottom">底部</option>
+                      <option value="left">左侧</option>
+                      <option value="right">右侧</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              <p class="dshbg-set-tip">图片与设置只保存在当前浏览器，不会上传。</p>
+              <div class="dshbg-set-msg" id="demo-msg" data-tone="info" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      // 模拟 DSH 的 ThemePresenter：在根元素上写 color-scheme，在 body 上切换深色属性。
+      document.documentElement.style.colorScheme = 'light'
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        var body = document.body
+        var dark = body.hasAttribute('data-ds-dark-theme')
+        if (dark) {
+          body.removeAttribute('data-ds-dark-theme')
+          document.documentElement.style.colorScheme = 'light'
+        } else {
+          body.setAttribute('data-ds-dark-theme', '')
+          document.documentElement.style.colorScheme = 'dark'
+        }
+      })
+    </script>
+    <script src="../assets/bg.js"></script>
+    <script>
+      // 静态复刻设置页：通过背景引擎的公开 API 驱动，与真实插件里的 React 页面行为一致。
+      ;(function () {
+        var $ = function (id) { return document.getElementById(id) }
+        var drop = $('demo-drop')
+        var fileInput = $('demo-file')
+        var msgTimer = 0
+
+        function api() { return window.__DSH_BG_PLUGIN__ }
+        function say(text, tone) {
+          var el = $('demo-msg')
+          el.textContent = text
+          el.dataset.tone = tone === 'error' ? 'error' : 'info'
+          el.hidden = false
+          clearTimeout(msgTimer)
+          msgTimer = setTimeout(function () { el.hidden = true }, 4000)
+        }
+
+        function sync() {
+          var engine = api()
+          if (!engine) return
+          var snap = engine.getSnapshot()
+          var hasImage = snap.hasImage === true
+          drop.dataset.hasImage = hasImage ? 'true' : 'false'
+          drop.setAttribute('aria-label', hasImage ? '更换图片' : '选择图片')
+          drop.style.backgroundImage = hasImage && snap.imageUrl ? 'url("' + snap.imageUrl + '")' : ''
+          $('demo-pick').textContent = hasImage ? '更换图片' : '选择图片'
+          $('demo-clear').disabled = !hasImage
+          $('demo-enabled').disabled = !hasImage
+          $('demo-enabled').setAttribute('aria-checked', snap.enabled === true ? 'true' : 'false')
+          $('demo-enabled-desc').textContent = hasImage ? '关闭后保留图片，只隐藏背景效果' : '先选择一张图片'
+          $('demo-dim').value = String(snap.dim)
+          $('demo-dim-val').textContent = snap.dim + '%'
+          $('demo-blur').value = String(snap.blur)
+          $('demo-blur-val').textContent = snap.blur + 'px'
+          $('demo-panel').value = String(snap.panel)
+          $('demo-panel-val').textContent = snap.panel + '%'
+          var segs = document.querySelectorAll('.dshbg-set-seg button')
+          for (var i = 0; i < segs.length; i++) {
+            segs[i].setAttribute('aria-pressed', segs[i].dataset.fit === snap.fit ? 'true' : 'false')
+          }
+          $('demo-pos').value = snap.position
+        }
+
+        function pick() { fileInput.click() }
+        drop.addEventListener('click', pick)
+        drop.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick() }
+        })
+        $('demo-pick').addEventListener('click', pick)
+
+        fileInput.addEventListener('change', function () {
+          var file = fileInput.files && fileInput.files[0]
+          fileInput.value = ''
+          if (!file) return
+          api().setImage(file).then(function (result) {
+            if (!result || result.ok !== true) {
+              say(result && result.error === 'too-large' ? '图片超过 25 MB，请压缩后再试。' : '请选择图片文件（JPG / PNG / WebP / GIF / AVIF）。', 'error')
+            } else if (result.persisted === false) {
+              say('已应用背景，但浏览器存储不可用，刷新后需要重新上传。', 'error')
+            } else {
+              say('已应用背景。', 'info')
+            }
+          })
+        })
+
+        var dragDepth = 0
+        drop.addEventListener('dragenter', function (event) { event.preventDefault(); dragDepth += 1; drop.dataset.drag = 'true' })
+        drop.addEventListener('dragover', function (event) { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'; drop.dataset.drag = 'true' })
+        drop.addEventListener('dragleave', function (event) { event.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) drop.dataset.drag = 'false' })
+        drop.addEventListener('drop', function (event) {
+          event.preventDefault()
+          dragDepth = 0
+          drop.dataset.drag = 'false'
+          var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]
+          if (!file) return
+          api().setImage(file).then(function (result) {
+            if (!result || result.ok !== true) say('请选择图片文件（JPG / PNG / WebP / GIF / AVIF）。', 'error')
+            else if (result.persisted === false) say('已应用背景，但浏览器存储不可用，刷新后需要重新上传。', 'error')
+            else say('已应用背景。', 'info')
+          })
+        })
+
+        $('demo-clear').addEventListener('click', function () {
+          api().clear().then(function () { say('已清除背景。', 'info') })
+        })
+
+        var ranges = [['demo-dim', 'dim'], ['demo-blur', 'blur'], ['demo-panel', 'panel']]
+        ranges.forEach(function (pair) {
+          $(pair[0]).addEventListener('input', function (event) {
+            var patch = {}
+            patch[pair[1]] = Number(event.target.value)
+            api().update(patch)
+          })
+        })
+
+        var segs = document.querySelectorAll('.dshbg-set-seg button')
+        for (var i = 0; i < segs.length; i++) {
+          segs[i].addEventListener('click', function (event) {
+            api().update({ fit: event.currentTarget.dataset.fit === 'contain' ? 'contain' : 'cover' })
+          })
+        }
+
+        $('demo-pos').addEventListener('change', function (event) {
+          api().update({ position: event.target.value })
+        })
+
+        $('demo-enabled').addEventListener('click', function () {
+          var snap = api().getSnapshot()
+          api().update({ enabled: snap.enabled !== true })
+        })
+
+        window.addEventListener('dshbg:change', sync)
+        window.addEventListener('dshbg:ready', sync)
+        sync()
+      })()
+    </script>
+  </body>
+</html>
